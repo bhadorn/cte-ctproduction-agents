@@ -1,0 +1,134 @@
+{
+  "CollectionId": "4ab9aa5d-4046-4c38-8824-b16611b9a90e",
+  "EntityName": "MeasuringPoint",
+  "ExportedBy": null,
+  "ExportedAt": null,
+  "Entities": [
+    {
+      "CollectionId": "4ab9aa5d-4046-4c38-8824-b16611b9a90e",
+      "Id": "0e314901-ade7-5c30-8de0-d8996073ef6c",
+      "TimeStamp": null,
+      "Fields": {
+        "Description": "",
+        "FacilityComponentId": "0effd220-647c-4bf3-a9ec-4bdc50d8de4d",
+        "Id": "0e314901-ade7-5c30-8de0-d8996073ef6c",
+        "LifeCycleState": 1,
+        "LowerLimit": 0.0,
+        "LowerLimitEnabled": false,
+        "Name": "Spindle bearing temperature",
+        "UpperLimit": 80.0,
+        "UpperLimitEnabled": true,
+        "Unit": "°C",
+        "WorkplaceId": "99dfa3aa-4dbd-40f5-99c8-519532d2bc63"
+      }
+    },
+    {
+      "CollectionId": "4ab9aa5d-4046-4c38-8824-b16611b9a90e",
+      "Id": "e9101bdc-a877-541f-ad44-ffc8a1e5b724",
+      "TimeStamp": null,
+      "Fields": {
+        "Description": "",
+        "FacilityComponentId": "0effd220-647c-4bf3-a9ec-4bdc50d8de4d",
+        "Id": "e9101bdc-a877-541f-ad44-ffc8a1e5b724",
+        "LifeCycleState": 1,
+        "LowerLimit": 0.0,
+        "LowerLimitEnabled": false,
+        "Name": "Spindle motor temperature",
+        "UpperLimit": 95.0,
+        "UpperLimitEnabled": true,
+        "Unit": "°C",
+        "WorkplaceId": "99dfa3aa-4dbd-40f5-99c8-519532d2bc63"
+      }
+    },
+    {
+      "CollectionId": "4ab9aa5d-4046-4c38-8824-b16611b9a90e",
+      "Id": "8b2605fd-6d0f-5498-a4ee-d9b2d1f6844f",
+      "TimeStamp": null,
+      "Fields": {
+        "Description": "",
+        "FacilityComponentId": "3b67e37f-0df2-4069-9292-dc4f663b811f",
+        "Id": "8b2605fd-6d0f-5498-a4ee-d9b2d1f6844f",
+        "LifeCycleState": 1,
+        "LowerLimit": 10.0,
+        "LowerLimitEnabled": true,
+        "Name": "Spindle bearing temperature",
+        "UpperLimit": 80.0,
+        "UpperLimitEnabled": true,
+        "Unit": "°C",
+        "WorkplaceId": "f8cfdafe-7082-4c9a-b36d-d76b22062a78"
+      }
+    },
+    {
+      "CollectionId": "4ab9aa5d-4046-4c38-8824-b16611b9a90e",
+      "Id": "700b8009-6bb3-5ada-8b20-0e06f8e76683",
+      "TimeStamp": null,
+      "Fields": {
+        "Description": "",
+        "FacilityComponentId": "fdce1b26-8a99-40be-be5e-4fae372383fd",
+        "Id": "700b8009-6bb3-5ada-8b20-0e06f8e76683",
+        "LifeCycleState": 1,
+        "LowerLimit": 0.0,
+        "LowerLimitEnabled": false,
+        "Name": "Robot drive temperature",
+        "UpperLimit": 70.0,
+        "UpperLimitEnabled": true,
+        "Unit": "°C",
+        "WorkplaceId": "f8cfdafe-7082-4c9a-b36d-d76b22062a78"
+      }
+    },
+    {
+      "CollectionId": "4ab9aa5d-4046-4c38-8824-b16611b9a90e",
+      "Id": "e609e11c-dfaa-5ea5-b472-e970a539230a",
+      "TimeStamp": null,
+      "Fields": {
+        "Description": "",
+        "FacilityComponentId": "f8cfdafe-7082-4c9a-b36d-d76b22062a78",
+        "Id": "e609e11c-dfaa-5ea5-b472-e970a539230a",
+        "LifeCycleState": 1,
+        "LowerLimit": 10.0,
+        "LowerLimitEnabled": true,
+        "Name": "Coolant temperature",
+        "UpperLimit": 35.0,
+        "UpperLimitEnabled": true,
+        "Unit": "°C",
+        "WorkplaceId": "f8cfdafe-7082-4c9a-b36d-d76b22062a78"
+      }
+    },
+    {
+      "CollectionId": "4ab9aa5d-4046-4c38-8824-b16611b9a90e",
+      "Id": "c1cfb5d4-4fcc-52d1-a955-aef06dc2f402",
+      "TimeStamp": null,
+      "Fields": {
+        "Description": "",
+        "FacilityComponentId": "cb72acfc-ba1c-4ab0-91ee-07729a3c3a5c",
+        "Id": "c1cfb5d4-4fcc-52d1-a955-aef06dc2f402",
+        "LifeCycleState": 1,
+        "LowerLimit": 0.0,
+        "LowerLimitEnabled": false,
+        "Name": "Spindle bearing temperature",
+        "UpperLimit": 80.0,
+        "UpperLimitEnabled": true,
+        "Unit": "°C",
+        "WorkplaceId": "bc0c0b38-b239-4a65-9c01-f10ff821d330"
+      }
+    },
+    {
+      "CollectionId": "4ab9aa5d-4046-4c38-8824-b16611b9a90e",
+      "Id": "6dd2e516-8d0a-57cd-b043-ba43e3bb5c69",
+      "TimeStamp": null,
+      "Fields": {
+        "Description": "",
+        "FacilityComponentId": "bc0c0b38-b239-4a65-9c01-f10ff821d330",
+        "Id": "6dd2e516-8d0a-57cd-b043-ba43e3bb5c69",
+        "LifeCycleState": 1,
+        "LowerLimit": 0.0,
+        "LowerLimitEnabled": false,
+        "Name": "Cutting head temperature",
+        "UpperLimit": 60.0,
+        "UpperLimitEnabled": true,
+        "Unit": "°C",
+        "WorkplaceId": "bc0c0b38-b239-4a65-9c01-f10ff821d330"
+      }
+    }
+  ]
+}
