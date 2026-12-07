@@ -1,0 +1,53 @@
+{
+  "CollectionId": "d1caff1f-95f2-4c13-91b5-92ea5575ac8d",
+  "EntityName": "PipelineTemplate",
+  "ExportedBy": null,
+  "ExportedAt": null,
+  "Entities": [
+    {
+      "CollectionId": "d1caff1f-95f2-4c13-91b5-92ea5575ac8d",
+      "Id": "11a5891b-b3f2-402c-afdf-df2f7e87c7d6",
+      "TimeStamp": null,
+      "Fields": {
+        "BuiltIn": false,
+        "ContinueOnJobError": false,
+        "DataInputTemplate": "[\n{%- assign orders = collection[\"0d693d2b-707c-41a2-9d24-1493c53635ca\"] | query: \"ExternalReference\", \"!=\", \"\" %}\n{%- for order in orders %}\n  {\n    \"CollectionId\": \"0d693d2b-707c-41a2-9d24-1493c53635ca\",\n    \"Id\": \"{{ order.Id }}\",\n    \"Fields\": {\n      \"ExternalReference\": {{ order.ExternalReference | json }}\n    }\n  },\n{%- endfor %}\n{%- assign jobs = collection[\"3d68fc06-56b6-4c59-9658-0377dfdfdf9c\"] | query: \"ExternalReference\", \"!=\", \"\" %}\n{%- for job in jobs %}\n  {\n    \"CollectionId\": \"3d68fc06-56b6-4c59-9658-0377dfdfdf9c\",\r\n    \"Id\": \"{{ job.Id }}\",\r\n    \"Fields\": {\r\n      \"ExternalReference\": {{ job.ExternalReference | json }},\r\n      \"State\": {{ job.State }},\r\n      \"ProductionOrder\": \"{{ job.ProductionOrder }}\",\r\n      \"WorkplaceId\": \"{{ job.WorkplaceId }}\"\r\n    }\r\n  },\r\n{%- endfor %}\r\n]",
+        "Description": "Reconciles the production-order Excel sheet against ProductionOrder and ProductionJob.",
+        "DisableConcurrency": false,
+        "Id": "11a5891b-b3f2-402c-afdf-df2f7e87c7d6",
+        "IsTemplate": false,
+        "LifeCycleState": 1,
+        "MaxDuration": "00:10:00",
+        "MaxWaitingTime": "00:10:00",
+        "Name": "Pipeline.ProductionOrderSync.Sync",
+        "TemplateId": "00000000-0000-0000-0000-000000000000",
+        "Jobs": [
+          {
+            "CollectionId": "54ab9a9c-2ef5-4d3f-ab93-6c68629b377a",
+            "Id": "ea22eb50-391e-444f-ac55-deb429c85785",
+            "TimeStamp": null,
+            "Fields": {
+              "ArgumentsTemplate": "",
+              "BuiltIn": false,
+              "CollectDataBeforeJobExecution": false,
+              "DataInputTemplate": "",
+              "DataOutputTemplate": "",
+              "Description": "Runs the Excel sync on the Excel-Reader gateway.",
+              "DynamicSkillSelection": false,
+              "Id": "ea22eb50-391e-444f-ac55-deb429c85785",
+              "IsTemplate": false,
+              "LifeCycleState": 1,
+              "Name": "SyncJob",
+              "OperationScriptName": "Platform.ProductionOrderSync.cs",
+              "PipelineTemplateId": "11a5891b-b3f2-402c-afdf-df2f7e87c7d6",
+              "Sequence": 0,
+              "SkillId": "6a3ec250-f52d-4074-8929-aa0cd85ae389",
+              "SkillSelection": "",
+              "TemplateId": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -12,7 +12,7 @@ The numbered files in this folder are **import files** in the entity export form
 | File                                         | What it imports                                                                                                              |
 | :------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
 | `01.MaintenanceJob.OrderDescription.field.json` | Field `OrderDescription` (text) on `MaintenanceJob`, filled from the Excel column `Auftrag Bezeichnung`; not shown in the standard views, add it to the details view of `MaintenanceJob` if you want to see it |
-| `02.MaintenanceJob.sync.action.json`         | Model action `sync` on `MaintenanceJob` (no selection needed, policy `POLICY_Supervisor`)                                    |
+| `02.MaintenanceJob.sync.action.json`         | Model action `sync` on `MaintenanceJob` (no selection needed, policy `POLICY_Supervisor`), shown as button in the list of maintenance jobs |
 | `03.MaintenanceJob.ActionConfiguration.json` | The `ActionConfiguration` of `MaintenanceJob`: the standard entries plus `sync`, which runs the pipeline template of file 04 |
 | `04.Pipeline.MaintenanceSync.Sync.json`      | Pipeline template `Pipeline.MaintenanceSync.Sync`: one job that runs the script `Platform.MaintenanceSync.cs` on the skill `MaintenanceSync` of the gateway |
 | `05.Task.MaintenanceJob.ExcelSync.json`      | Task `Task.MaintenanceJob.ExcelSync`: runs the action `sync` of `MaintenanceJob`. Start it with the button `Run` in the task list |

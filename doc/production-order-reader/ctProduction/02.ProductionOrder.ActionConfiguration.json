@@ -1,0 +1,45 @@
+{
+  "CollectionId": "505eda80-a750-4cbd-bed8-d2fcf771f4e4",
+  "EntityName": "Model",
+  "ExportedBy": null,
+  "ExportedAt": null,
+  "Entities": [
+    {
+      "CollectionId": "505eda80-a750-4cbd-bed8-d2fcf771f4e4",
+      "Id": "0d693d2b-707c-41a2-9d24-1493c53635ca",
+      "TimeStamp": null,
+      "Fields": {
+        "ActionConfiguration": {
+          "create": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "clone": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "delete": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "export": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "update": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "import": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "sync": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "11a5891b-b3f2-402c-afdf-df2f7e87c7d6"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -158,12 +158,23 @@ namespace HumanOS.IoT.Designer.Library.Scripts
        (IDataNode<Guid> MaintenanceJob,
        IDataNode<int> MaintenanceState) = getMachineStateNodesGroup(Device);
 
-      //Stops the job on the workplace
-      MaintenanceState.passValue(0);
-      
-      //Clear the memory
-      MaintenanceJob.passValue(Guid.Empty);
-      
+      //A late or repeated stop of a job that no longer holds the workplace must leave the job that
+      // holds it now untouched: only the platform side of the stopped job changes. An agent that lost
+      // its memory holds no job, so the stop still clears the state.
+      if (MaintenanceJob.Value != Guid.Empty &&
+          MaintenanceJob.Value != JobData.Id)
+      {
+        Logger.writeWarning($"Maintenance job '{JobData.Id}' does not hold the workplace; job '{MaintenanceJob.Value}' does and is kept.");
+      }
+      else
+      {
+        //Stops the job on the workplace
+        MaintenanceState.passValue(0);
+
+        //Clear the memory
+        MaintenanceJob.passValue(Guid.Empty);
+      }
+
       if (bPauseOnly)
       {
         writeInfo($"Maintenance job '{JobData.readField<string>("Name", "")}' paused.");

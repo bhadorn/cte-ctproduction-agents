@@ -1,0 +1,58 @@
+{
+  "CollectionId": "505eda80-a750-4cbd-bed8-d2fcf771f4e4",
+  "EntityName": "Model",
+  "ExportedBy": null,
+  "ExportedAt": null,
+  "Entities": [
+    {
+      "CollectionId": "505eda80-a750-4cbd-bed8-d2fcf771f4e4",
+      "Id": "3d68fc06-56b6-4c59-9658-0377dfdfdf9c",
+      "TimeStamp": null,
+      "Fields": {
+        "ActionConfiguration": {
+          "pause": {
+            "ExecutionPolicy": "POLICY_Operator",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "start": {
+            "ExecutionPolicy": "POLICY_Operator",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "stop": {
+            "ExecutionPolicy": "POLICY_Operator",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000",
+            "AgentAccessible": true
+          },
+          "startSetup": {
+            "ExecutionPolicy": "POLICY_Operator",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "create": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "update": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "delete": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "export": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "import": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          },
+          "clone": {
+            "ExecutionPolicy": "POLICY_Supervisor",
+            "PipelineTemplateId": "00000000-0000-0000-0000-000000000000"
+          }
+        }
+      }
+    }
+  ]
+}

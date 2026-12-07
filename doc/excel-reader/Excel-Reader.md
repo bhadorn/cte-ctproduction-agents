@@ -35,7 +35,7 @@ ctProduction: create / update / cancel maintenance jobs  (workplace of the facil
 
 ## Prerequisites
 
-- A licensed HumanOS IoT Runtime with Excel support in the FileReader: version **2.12.0.6863 or newer** (the target uses `HumanOS.IoT.Runtime win-x86` 2.12). A trial runtime reads the Excel file but cannot join the platform (it logs "Shared nodespace is not supported") and expires one hour after it was started
+- A licensed HumanOS IoT Runtime with Excel support in the FileReader: version **2.12.0.6863 or newer** (the target uses `HumanOS.IoT.Runtime win-x64` 2.12). A trial runtime reads the Excel file but cannot join the platform (it logs "Shared nodespace is not supported") and expires one hour after it was started
 - HumanOS IoT Designer to build the targets `HOS.MaintenanceImport` and `HOS.Simulators`
 - A ctProduction **test** tenant, a user with the rights to run the `sync` action, and the configuration of the folder [`ctProduction/`](./ctProduction/Readme.md) applied to it. **Use a test tenant. The sync cancels every job that has an order number and an operation, is not started and whose row is not in the Excel file — regardless of who created it. In a shared tenant this will cancel jobs created by other users or processes.**
 - The gateway of the target `HOS.Simulators` running, so that the platform knows the workplace `Milling Center X`
@@ -53,7 +53,7 @@ ctProduction: create / update / cancel maintenance jobs  (workplace of the facil
 
 ## Key Concepts
 
-- **Manual trigger.** The sync runs only when it is started explicitly: with the button **Run** on the task `Task.MaintenanceJob.ExcelSync` in the ctProduction task list, or by calling the REST action `sync` on `MaintenanceJob`. Saving the Excel file updates the data node on the gateway; the jobs in ctProduction are not changed until you start the sync.
+- **Manual trigger.** The sync runs only when it is started explicitly: with the button **Run** on the task `Task.MaintenanceJob.ExcelSync` in the ctProduction task list, with the button `sync` in the list of maintenance jobs, or by calling the REST action `sync` on `MaintenanceJob`. Saving the Excel file updates the data node on the gateway; the jobs in ctProduction are not changed until you start the sync.
 - **One fixed file.** The FileReader watches exactly one file name (`MaintenanceOrders.xlsx`, next to `Maintenance.Agents.h2proj`). The file must exist when the gateway starts. It does not watch a folder for new or dated files.
 - **Read only.** Excel addresses are read-only; the gateway never changes the workbook.
 - **The whole sheet as one value.** The address `xlsx:$.Tabelle1` returns every row of the sheet `Tabelle1` as a JSON array. The first row holds the column names, which become the keys. A repeated column name gets the suffix `_2` (the file has two columns `Bezeichnung`). Numbers and dates arrive as text, dates in ISO 8601.

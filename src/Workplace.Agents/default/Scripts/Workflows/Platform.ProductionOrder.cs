@@ -204,16 +204,27 @@ namespace HumanOS.IoT.Designer.Library.Scripts
        IDataNode<double> MaxChangeOverTime,
        IDataNode<int> JobState) = getJobDataNodesGroup(Device);
 
-      //Stops the job on the workplace. The job state distinguishes a pause from a stop, and the
-      // ending job's id moves to LastProductionJob so the sample this batch produces still names it
-      // once ProductionJob is cleared below.
-      // The id comes from the platform, not from ProductionJob.Value: the platform is the system of
-      // record for which job runs where. An agent that lost its memory holds no job id, and the
-      // recovery is exactly to interrupt and restart the job - reading the id off the workplace
-      // would emit a closing sample naming nothing and lose the job's last segment.
-      JobState.passValue(bPauseOnly ? JobState_Ready : JobState_Done);
-      LastProductionJob.passValue(JobData.Id);
-      
+      //A late or repeated stop of a job that no longer holds the workplace must leave the job that
+      // holds it now untouched: only the platform side of the stopped job changes.
+      bool bOtherJobHeld = ProductionJob.Value != Guid.Empty &&
+                           ProductionJob.Value != JobData.Id;
+      if (bOtherJobHeld)
+      {
+        Logger.writeWarning($"Production job '{JobData.Id}' does not hold the workplace; job '{ProductionJob.Value}' does and is kept.");
+      }
+      else
+      {
+        //Stops the job on the workplace. The job state distinguishes a pause from a stop, and the
+        // ending job's id moves to LastProductionJob so the sample this batch produces still names it
+        // once ProductionJob is cleared below.
+        // The id comes from the platform, not from ProductionJob.Value: the platform is the system of
+        // record for which job runs where. An agent that lost its memory holds no job id, and the
+        // recovery is exactly to interrupt and restart the job - reading the id off the workplace
+        // would emit a closing sample naming nothing and lose the job's last segment.
+        JobState.passValue(bPauseOnly ? JobState_Ready : JobState_Done);
+        LastProductionJob.passValue(JobData.Id);
+      }
+
       //Only write back if the job matches
       if (ProductionJob.Value == JobData.Id)
       {
@@ -236,15 +247,18 @@ namespace HumanOS.IoT.Designer.Library.Scripts
         Logger.writeWarning($"Job does not match. Reading quantity data ignored.");
       }
       
-      //Clear the memory
-      ProductionJob.passValue(Guid.Empty);
-      ProductionOrder.passValue(Guid.Empty);
-      ProducedQuantity.passValue(0);
-      BadQuantity.passValue(0);
-      TotalQuantity.passValue(0);
-      SetCycleTime.passValue(0);
-      MaxChangeOverTime.passValue(0);
-      
+      //Clear the memory, unless another job holds the workplace
+      if (!bOtherJobHeld)
+      {
+        ProductionJob.passValue(Guid.Empty);
+        ProductionOrder.passValue(Guid.Empty);
+        ProducedQuantity.passValue(0);
+        BadQuantity.passValue(0);
+        TotalQuantity.passValue(0);
+        SetCycleTime.passValue(0);
+        MaxChangeOverTime.passValue(0);
+      }
+
       if (bPauseOnly)
       {
         writeInfo($"Production job '{JobData.readField<string>("Name", "")}' paused.");

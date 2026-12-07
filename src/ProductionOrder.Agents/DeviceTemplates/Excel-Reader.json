@@ -1,0 +1,61 @@
+{
+  "Id": "9c0a4f8c-2d62-4919-8205-c8a3735d0eaf",
+  "Name": "Excel-Reader",
+  "DriverId": "94cafec2-7910-41f6-8185-c35ca768faba",
+  "Address": "",
+  "Variables": [],
+  "Properties": [],
+  "DataNodes": [
+    {
+      "Id": "f247f1f1-9291-4423-86cb-5e9a824ccfc4",
+      "Name": "SheetData",
+      "Address": "xlsx:$.Tabelle1",
+      "DataType": "System.String",
+      "Unit": "",
+      "Access": {
+        "Read": true,
+        "ReadConversion": {},
+        "Receive": true,
+        "WriteConversion": {}
+      },
+      "Properties": []
+    }
+  ],
+  "ConstantNodes": [],
+  "Commands": [],
+  "Groups": [],
+  "Agents": [
+    {
+      "Id": "6f497205-cad0-4bb3-b339-1a14a2b75878",
+      "Name": "Actor",
+      "Type": "GenericActor",
+      "Skills": [
+        "6a3ec250-f52d-4074-8929-aa0cd85ae389"
+      ],
+      "Properties": [
+        {
+          "Name": "opc-ua:Ignore",
+          "DataType": "System.Boolean",
+          "Value": "true"
+        },
+        {
+          "Name": "Skills",
+          "DataType": "System.Guid[]",
+          "Value": "6a3ec250-f52d-4074-8929-aa0cd85ae389"
+        }
+      ]
+    }
+  ],
+  "Skills": [
+    {
+      "Id": "6a3ec250-f52d-4074-8929-aa0cd85ae389",
+      "Name": "ProductionOrderSync",
+      "Properties": []
+    }
+  ],
+  "TaskProcessors": [],
+  "EntityTypes": [],
+  "ProcessingNetworks": [],
+  "Rules": [],
+  "SubDevices": []
+}

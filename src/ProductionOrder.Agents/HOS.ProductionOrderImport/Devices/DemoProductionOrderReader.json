@@ -1,0 +1,104 @@
+{
+  "Id": "4000d93b-9697-4f11-b0a5-198c589cc9f4",
+  "Name": "DemoProductionOrderReader",
+  "DriverId": "94cafec2-7910-41f6-8185-c35ca768faba",
+  "Address": "..\\..\\..\\ProductionOrders.xlsx",
+  "Properties": [
+    {
+      "Name": "Type",
+      "DataType": "System.String",
+      "Value": "ProductionOrderReader"
+    },
+    {
+      "Name": "PlatformTenant",
+      "DataType": "System.String",
+      "Value": "global"
+    },
+    {
+      "Name": "MachineType",
+      "DataType": "System.String"
+    },
+    {
+      "Name": "MachineName",
+      "DataType": "System.String"
+    },
+    {
+      "Name": "MachineSerialNumber",
+      "DataType": "System.String"
+    },
+    {
+      "Name": "MachineInventoryNumber",
+      "DataType": "System.String"
+    },
+    {
+      "Name": "MachineYearOfConstruction",
+      "DataType": "System.String"
+    },
+    {
+      "Name": "MachineCriticality",
+      "DataType": "System.String"
+    },
+    {
+      "Name": "Description",
+      "DataType": "System.String",
+      "Value": ""
+    },
+    {
+      "Name": "Manufacturer",
+      "DataType": "System.String"
+    }
+  ],
+  "DataNodes": [
+    {
+      "Id": "33199c58-0f14-4b12-acb5-8df40bf4fe43",
+      "Name": "SheetData",
+      "Address": "xlsx:$.Tabelle1",
+      "DataType": "System.String",
+      "Unit": "",
+      "Access": {
+        "Read": true,
+        "ReadConversion": {},
+        "Receive": true,
+        "WriteConversion": {}
+      },
+      "Properties": []
+    }
+  ],
+  "ConstantNodes": [],
+  "Commands": [],
+  "Groups": [],
+  "Agents": [
+    {
+      "Id": "57eab73b-0b02-4d82-97e7-074ed3929a2e",
+      "Name": "Actor",
+      "Type": "GenericActor",
+      "Skills": [
+        "6a3ec250-f52d-4074-8929-aa0cd85ae389"
+      ],
+      "Properties": [
+        {
+          "Name": "opc-ua:Ignore",
+          "DataType": "System.Boolean",
+          "Value": "true"
+        },
+        {
+          "Name": "Skills",
+          "DataType": "System.Guid[]",
+          "Value": "6a3ec250-f52d-4074-8929-aa0cd85ae389"
+        }
+      ]
+    }
+  ],
+  "Skills": [
+    {
+      "Id": "6a3ec250-f52d-4074-8929-aa0cd85ae389",
+      "Name": "ProductionOrderSync",
+      "Properties": []
+    }
+  ],
+  "TaskProcessors": [],
+  "EntityTypes": [],
+  "ProcessingNetworks": [],
+  "Rules": [],
+  "SubDevices": []
+}
