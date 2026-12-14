@@ -7,6 +7,8 @@ keywords: [ctProduction, MaintenanceJob, sync action, pipeline template, Excel-R
 
 # ctProduction configuration for the Excel-Reader
 
+> **ctProduction 2.3 and newer ship this configuration** (action `sync` in the sub menu of the list *Maintenance jobs*, pipeline template, task, field `OrderDescription`). The files of this folder are only for a system with an older ctProduction. They use the same ids as the shipped configuration, so do **not** import them into a newer system: they would replace the shipped action, template and model configuration with the older variant (the button in the list instead of the sub menu, no waiting for the result, a waiting time of 10 minutes). The data the sync reads (file 04) is the same as in the shipped template.
+
 The numbered files in this folder are **import files** in the entity export format of the platform. Import them in the order of their numbers into a running platform with ctProduction. They add the sync to the existing `MaintenanceJob` model; nothing else of your model is replaced. Use a **test tenant** first. The target that feeds the sync is the target `HOS.MaintenanceImport` of `src/Maintenance.Agents`, described in [Excel-Reader.md](../Excel-Reader.md).
 
 | File                                         | What it imports                                                                                                              |

@@ -9,7 +9,7 @@ keywords: [ctProduction, Maintenance.Agents, HOS.MaintenanceImport, Excel-Reader
 
 The target **`HOS.MaintenanceImport`** of the project `src/Maintenance.Agents/Maintenance.Agents.h2proj` reads an Excel file with the HumanOS **FileReader** (`xlsx:` addresses) and a script turns the rows into **maintenance jobs in ctProduction**. A row is an operation of a maintenance order. The sync creates jobs for new rows, updates jobs that are still in the file and cancels jobs whose row disappeared.
 
-> **The sync does not run when the file is saved.** Start it with **Run** on the task `Task.MaintenanceJob.ExcelSync` in the task list, or call the REST action `sync` on `MaintenanceJob`.
+> **The sync does not run when the file is saved.** Start it with **Import from Excel** in the sub menu of the list *Maintenance jobs*, with **Run** on the task `Task.MaintenanceJob.ExcelSync` in the task list, or call the REST action `sync` on `MaintenanceJob`.
 
 The jobs are created for the workplace **`Milling Center X`** of the target `HOS.Simulators` (project `src/Workplace.Agents/Workplace.Agents.h2proj`), see [Workplace and equipment](#workplace-and-equipment). The configuration that the platform needs (field, action, pipeline template, task) is delivered as import files in [`ctProduction/`](./ctProduction/Readme.md).
 
@@ -37,14 +37,14 @@ ctProduction: create / update / cancel maintenance jobs  (workplace of the facil
 
 - A licensed HumanOS IoT Runtime with Excel support in the FileReader: version **2.12.0.6863 or newer** (the target uses `HumanOS.IoT.Runtime win-x64` 2.12). A trial runtime reads the Excel file but cannot join the platform (it logs "Shared nodespace is not supported") and expires one hour after it was started
 - HumanOS IoT Designer to build the targets `HOS.MaintenanceImport` and `HOS.Simulators`
-- A ctProduction **test** tenant, a user with the rights to run the `sync` action, and the configuration of the folder [`ctProduction/`](./ctProduction/Readme.md) applied to it. **Use a test tenant. The sync cancels every job that has an order number and an operation, is not started and whose row is not in the Excel file — regardless of who created it. In a shared tenant this will cancel jobs created by other users or processes.**
+- A ctProduction **test** tenant, a user with the rights to run the `sync` action, and the configuration of the folder [`ctProduction/`](./ctProduction/Readme.md) applied to it (ctProduction 2.3 and newer ship it, a system with an older ctProduction imports the files). **Use a test tenant. The sync cancels every job that has an order number and an operation, is not started and whose row is not in the Excel file — regardless of who created it (jobs of a maintenance task are never touched). In a shared tenant this will cancel jobs created by other users or processes.**
 - The gateway of the target `HOS.Simulators` running, so that the platform knows the workplace `Milling Center X`
 - Microsoft Excel to change the demo file
 
 ## Quick Start
 
 1. Start a ctProduction test platform and note the code of your tenant.
-2. Import the five files of [`ctProduction/`](./ctProduction/Readme.md) in the order of their numbers.
+2. With ctProduction 2.3 or newer nothing has to be imported. With an older ctProduction import the five files of [`ctProduction/`](./ctProduction/Readme.md) in the order of their numbers.
 3. Open `Maintenance.Agents.h2proj` and `Workplace.Agents.h2proj` in the Designer. Check that the targets `HOS.MaintenanceImport` and `HOS.Simulators` carry the shared node space settings and the `ServiceId` of your platform (see [Build and Run](#build-and-run)), then build both.
 4. Start both gateways and wait for `Successfully connected to the master controller` and `Actor 'Actor' registered` in the log of the `HOS.MaintenanceImport` gateway.
 5. In the platform open the list `Task`, select `Task.MaintenanceJob.ExcelSync` and press `Run`.
@@ -53,7 +53,7 @@ ctProduction: create / update / cancel maintenance jobs  (workplace of the facil
 
 ## Key Concepts
 
-- **Manual trigger.** The sync runs only when it is started explicitly: with the button **Run** on the task `Task.MaintenanceJob.ExcelSync` in the ctProduction task list, with the button `sync` in the list of maintenance jobs, or by calling the REST action `sync` on `MaintenanceJob`. Saving the Excel file updates the data node on the gateway; the jobs in ctProduction are not changed until you start the sync.
+- **Manual trigger.** The sync runs only when it is started explicitly: with the button **Run** on the task `Task.MaintenanceJob.ExcelSync` in the ctProduction task list, with **Import from Excel** in the sub menu of the list of maintenance jobs (it asks before it runs), or by calling the REST action `sync` on `MaintenanceJob`. Saving the Excel file updates the data node on the gateway; the jobs in ctProduction are not changed until you start the sync.
 - **One fixed file.** The FileReader watches exactly one file name (`MaintenanceOrders.xlsx`, next to `Maintenance.Agents.h2proj`). The file must exist when the gateway starts. It does not watch a folder for new or dated files.
 - **Read only.** Excel addresses are read-only; the gateway never changes the workbook.
 - **The whole sheet as one value.** The address `xlsx:$.Tabelle1` returns every row of the sheet `Tabelle1` as a JSON array. The first row holds the column names, which become the keys. A repeated column name gets the suffix `_2` (the file has two columns `Bezeichnung`). Numbers and dates arrive as text, dates in ISO 8601.
@@ -63,6 +63,8 @@ ctProduction: create / update / cancel maintenance jobs  (workplace of the facil
 - **Which jobs the sync manages.** Jobs that belong to a maintenance task (generated from the maintenance schedule) are never touched. **Every other job that has an order number and an operation is managed by the sync: if its row is not in the Excel file and it is not started, the job is cancelled — regardless of who created it.** In a shared tenant this cancels jobs from other sources. Use a test tenant, or add a field `Source = "Excel"` to the model and restrict the sync query to that value so it manages only the jobs it created itself.
 - **Equipment must be known.** A new job needs a workplace. The column `Equipment` must equal the `InventoryNumber` of a `FacilityComponent` that belongs to a workplace; otherwise the row is dropped and logged.
 - **Empty sheet.** A sheet without a usable row stops the sync with an error instead of cancelling every job.
+- **Empty rows.** A row without any value (a formatted empty row at the end of the sheet) is ignored and is neither a job nor a dropped row. A row with values but without `Auftrag` or `Vorgang` is dropped and ends the import yellow (completed with errors). While such a row is in the sheet the sync cancels no job, because the row may be the one of a job whose cell is empty and a cancelled job is never reactivated; the warning names the jobs that were kept. Fill the cell and run the sync again.
+- **Platform version.** The sync reports its counts as the summary of its job and as the error text of a partial result; the portal shows them from platform 2.3 on (ctProduction 2.3 ships both).
 
 ## Workplace and equipment
 
@@ -99,7 +101,7 @@ A date typed into a cell that is not formatted as date arrives as a number; the 
 
 ## Build and Run
 
-1. Import the ctProduction configuration ([ctProduction/Readme.md](./ctProduction/Readme.md)).
+1. With ctProduction 2.3 or newer the configuration is part of the product; with an older ctProduction import it ([ctProduction/Readme.md](./ctProduction/Readme.md)).
 2. Connect the targets to the platform. The platform and the gateways talk over a shared node space (MQTT). The targets `default` and `HOS.Simulators` of `Workplace.Agents.h2proj` and `default` and `HOS.MaintenanceImport` of `Maintenance.Agents.h2proj` carry the shared node space type, the address `localhost` and the `ServiceId` of the **development platform** as master system controller and master agent orchestrator (both the same value). If your platform is another one, set the **Shared Node Space** and the `ServiceId` of **your** platform in the Designer, target tab `HumanOS Kernel`. It is the `ServiceId` of the platform web server (`HOS.WebServer`); the platform logs it at start (`ServiceId : {...}`). The gateway log shows `No shared nodespace configured.` as long as this is not set.
 3. Build the targets `HOS.Simulators` and `HOS.MaintenanceImport` in the Designer. A target with a licensed runtime builds only in the Designer.
 4. Start both gateways. They register themselves and their actors at the platform; nothing has to be published. For a local test the gateway (`HumanOS.IoT.Gateway.exe` in the folder of the installed runtime) can be started directly with the built folder:
@@ -114,7 +116,7 @@ A date typed into a cell that is not formatted as date arrives as a number; the 
 
 All steps change `MaintenanceOrders.xlsx` (save the file, you can keep it open in Excel) and then start the sync again. The gateway picks up a saved file within a second; wait a moment after saving before you start the sync.
 
-Start the sync in the portal: select the task `Task.MaintenanceJob.ExcelSync` in the task list and press `Run`. The same can be done with a call to the ctProduction REST interface. It answers with the id of the started pipeline:
+Start the sync in the portal: open the list *Maintenance jobs*, open the sub menu, choose **Import from Excel** and confirm. Or select the task `Task.MaintenanceJob.ExcelSync` in the task list and press `Run`. The same can be done with a call to the ctProduction REST interface. It answers with the id of the started pipeline:
 
 ```text
 POST https://<ctProduction host>/api/v2/<tenant code>/entities/executeaction
@@ -134,14 +136,16 @@ The pipeline needs the gateway to answer for its skill. The platform asks every 
 | 4    | Add a row: order `9100009`, operation `0010`, equipment `A-18221`, a date          | Creates a new job                                                        |
 | 5    | Delete a row                                                                       | Cancels that job (`IsCancelled`) if it is not started, it is not deleted |
 | 6    | Add the deleted row again                                                          | The job stays cancelled and the row is ignored. Use a new order number to get a new job |
-| 7    | Add a row with an `Equipment` that no facility component has                       | The row is dropped, the pipeline log names the reason                    |
+| 7    | Add a row with an `Equipment` that no facility component has                       | The row is dropped: the message is yellow (`... 1 dropped`), the pipeline ends `Completed with errors`, its log names the reason; the other rows are imported |
 | 8    | Start a job of the sync in the portal and finish it, then change that row and run the sync | The finished job (state 900) stays unchanged; the gateway log says the row is ignored |
 
-The result is visible in the list of maintenance jobs of ctProduction (new jobs with name, start date and due date, cancelled jobs). Every sync writes name, entry date and description of all jobs that are still in the file again, whether they changed or not; start date, due date and duration are written only for jobs that are not started. A changed `Equipment` does not move a job to another workplace (the facility component of a job cannot be changed after create); the pipeline log names such a job.
+The result is visible in the list of maintenance jobs of ctProduction (new jobs with name, start date and due date, cancelled jobs). A sync writes a job only when a value (name, entry date, description and, for a job that is not started, start date, due date and duration) differs from the stored one; a second run over the same file changes nothing. A changed `Equipment` does not move a job to another workplace (the facility component of a job cannot be changed after create); the pipeline log names such a job.
 
 ## Check the result
 
-**Logs.** After a sync the gateway log shows `OPERATION for Job 'SyncJob'`, `Trigger: sync`, `Maintenance sync: N MaintenanceJob change(s) from M Excel row(s).` and `Job successfully finished.` Rows that are skipped or dropped (unknown equipment, no date, duplicates, final jobs) are named in the log. The platform log shows the activity `SyncJob` assigned to the actor `Actor`.
+**Message.** When the sync has run the portal shows `Excel import: N new, N changed, N cancelled, N dropped`. It is green when no row was dropped. A dropped row (no order or operation, a second row of the same operation, no facility component for the equipment) makes it a yellow warning that opens the pipeline, with its log, when you click it; the valid rows are imported in any case. A sheet without a single usable row, or no gateway, is an error and changes nothing.
+
+**Logs.** After a sync the gateway log shows `OPERATION for Job 'SyncJob'`, `Trigger: sync`, `Maintenance sync: N MaintenanceJob change(s) from M Excel row(s), D dropped.` and `Job successfully finished.` Rows that are skipped or dropped (unknown equipment, no date, duplicates, final jobs) are named in the log. The platform log shows the activity `SyncJob` assigned to the actor `Actor`.
 
 **Jobs.** After step 1 the list of maintenance jobs holds these values (the details view shows `Name`, the planning fields and the order number; `OrderDescription` is a field of the job that the standard views do not show):
 
@@ -189,4 +193,4 @@ $Jobs | Sort-Object OrderNumber, Operation | Select-Object Name, SetStartDate, D
 - One fixed file name, existing at gateway start. A file that is saved under a new name is not noticed.
 - The sync runs when the `sync` action is called (REST, the task `Run` button or a ctProduction script); it does not run by itself unless you give the task a shorter trigger.
 - The gateway compiles the sync script when it starts; restart the gateway after you change the script.
-- The `sync` action and its pipeline are delivered as import files in `doc/excel-reader/ctProduction` and are not part of the standard ctProduction model yet. Import them into a test tenant first.
+- The `sync` action, its pipeline template, the task and the field `OrderDescription` are part of ctProduction 2.3 and newer. For an older ctProduction they are delivered as import files in `doc/excel-reader/ctProduction`; import them into a test tenant first.

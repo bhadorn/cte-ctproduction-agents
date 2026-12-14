@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests of the sync script of the target HOS.MaintenanceImport. The script is compiled into this project and runs
+       against the assemblies of the HumanOS runtime. They are not part of this repository: point HosRuntimeBin to a
+       folder that holds them (the Release output of HumanOS.IoT.Designer.Base of cte-humanos-runtime, or the folder of the
+       installed runtime). The default is the usual place on a developer machine. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <Nullable>disable</Nullable>
+    <HosRuntimeBin Condition="'$(HosRuntimeBin)' == ''">C:\Projects\cte-humanos-runtime\Source\Applications\HumanOS.IoT.Designer.Base\bin\Release\net10.0-windows</HosRuntimeBin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\Maintenance.Agents\default\Scripts\Workflows\*.cs" LinkBase="Script" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="HumanOS.Kernel"><HintPath>$(HosRuntimeBin)\HumanOS.Kernel.dll</HintPath></Reference>
+    <Reference Include="HumanOS.Kernel.Base"><HintPath>$(HosRuntimeBin)\HumanOS.Kernel.Base.dll</HintPath></Reference>
+    <Reference Include="HumanOS.PeMiL.PlatformBinding"><HintPath>$(HosRuntimeBin)\HumanOS.PeMiL.PlatformBinding.dll</HintPath></Reference>
+    <Reference Include="CyberTech"><HintPath>$(HosRuntimeBin)\CyberTech.dll</HintPath></Reference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+</Project>
