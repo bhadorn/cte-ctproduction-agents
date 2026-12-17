@@ -223,40 +223,53 @@ namespace HumanOS.IoT.Designer.Library.Scripts
         // would emit a closing sample naming nothing and lose the job's last segment.
         JobState.passValue(bPauseOnly ? JobState_Ready : JobState_Done);
         LastProductionJob.passValue(JobData.Id);
-      }
 
-      //Only write back if the job matches
-      if (ProductionJob.Value == JobData.Id)
-      {
-        //Check if the platform sends some quantity corrections
-        if (JobData.readField<bool>("CorrectQuantity", false))
+        //Only write back if this job holds the workplace (an agent that lost its memory holds none)
+        if (ProductionJob.Value == JobData.Id)
         {
-          ProducedQuantity.passValue(JobData.readField<double>("ProducedQuantity", ProducedQuantity.Value));
-          BadQuantity.passValue(JobData.readField<double>("BadQuantity", BadQuantity.Value));
-          Logger.writeInfo($"Quantity corrected to: ProducedQuantity={ProducedQuantity.Value}; BadQuantity={BadQuantity.Value}");
+          //Check if the platform sends some quantity corrections
+          bool bCorrectQuantity = JobData.readField<bool>("CorrectQuantity", false);
+          if (bCorrectQuantity)
+          {
+            ProducedQuantity.passValue(JobData.readField<double>("ProducedQuantity", ProducedQuantity.Value));
+            BadQuantity.passValue(JobData.readField<double>("BadQuantity", BadQuantity.Value));
+            Logger.writeInfo($"Quantity corrected to: ProducedQuantity={ProducedQuantity.Value}; BadQuantity={BadQuantity.Value}");
+          }
+          //Read before the wait: a job started meanwhile writes its own quantities
+          Retval.Fields["ProducedQuantity"] = ProducedQuantity.Value;
+          Retval.Fields["BadQuantity"] = BadQuantity.Value;
 
-          //wait to send data back to platform as stream
-          await Task.Delay(1000); 
+          //Wait to send the corrected quantities back to the platform as stream. A cancelled stop ends
+          // here: the job stays on the workplace with the state already set above, and a repeated stop
+          // writes its quantities back and clears it.
+          if (bCorrectQuantity)
+          {
+            await Task.Delay(1000, Token).ConfigureAwait(false);
+          }
         }
- 
-        Retval.Fields["ProducedQuantity"] = ProducedQuantity.Value;
-        Retval.Fields["BadQuantity"] = BadQuantity.Value;
-      }
-      else
-      {
-        Logger.writeWarning($"Job does not match. Reading quantity data ignored.");
-      }
-      
-      //Clear the memory, unless another job holds the workplace
-      if (!bOtherJobHeld)
-      {
-        ProductionJob.passValue(Guid.Empty);
-        ProductionOrder.passValue(Guid.Empty);
-        ProducedQuantity.passValue(0);
-        BadQuantity.passValue(0);
-        TotalQuantity.passValue(0);
-        SetCycleTime.passValue(0);
-        MaxChangeOverTime.passValue(0);
+        else
+        {
+          Logger.writeWarning("The workplace holds no job. Reading quantity data ignored.");
+        }
+
+        //Clear the memory, unless another job was started on the workplace during the wait above: the
+        // holder is read again here, after the wait.
+        Guid HolderJobId = ProductionJob.Value;
+        if (HolderJobId == Guid.Empty ||
+            HolderJobId == JobData.Id)
+        {
+          ProductionJob.passValue(Guid.Empty);
+          ProductionOrder.passValue(Guid.Empty);
+          ProducedQuantity.passValue(0);
+          BadQuantity.passValue(0);
+          TotalQuantity.passValue(0);
+          SetCycleTime.passValue(0);
+          MaxChangeOverTime.passValue(0);
+        }
+        else
+        {
+          Logger.writeWarning($"Production job '{JobData.Id}' was replaced by job '{HolderJobId}' while stopping; job '{HolderJobId}' is kept.");
+        }
       }
 
       if (bPauseOnly)
