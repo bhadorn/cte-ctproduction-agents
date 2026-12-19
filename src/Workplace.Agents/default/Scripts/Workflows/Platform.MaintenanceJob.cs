@@ -19,6 +19,7 @@ using HumanOS.PeMiL.PlatformBinding.JsonModels;
 using HumanOS.PeMiL.PlatformBinding.Pipelines;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using System.Linq;
 using System.Threading;
@@ -94,6 +95,30 @@ namespace HumanOS.IoT.Designer.Library.Scripts
       }
       return await Task.FromResult(Retval);
     }
+
+    /// <summary>
+    /// Gets the actual start of a job the agent starts: the RunningSince the start action wrote just before the
+    /// pipeline, while the job has not counted any time yet (Duration zero); a later start keeps the first one. The
+    /// input of a pipeline template without Duration or RunningSince (before CEG-19248 the action wrote StartDate
+    /// itself) gives none. Public for the tests of Maintenance.Agents.Tests.
+    /// </summary>
+    /// <param name="JobData">the job as the data input of the pipeline gives it</param>
+    /// <param name="oStartDate">the actual start (UTC), default when there is none</param>
+    /// <returns>true when the start sets the actual start of the job</returns>
+    public static bool tryGetStartDate(TEntityDataJM JobData, out DateTime oStartDate)
+    {
+      oStartDate = default(DateTime);
+      bool bRetval = false;
+      if (tryReadTimeSpan(JobData, "Duration", out TimeSpan Duration) &&
+          Duration == TimeSpan.Zero &&
+          tryReadUtcDateTime(JobData, "RunningSince", out DateTime RunningSince) &&
+          RunningSince.Year > 1)
+      {
+        oStartDate = RunningSince;
+        bRetval = true;
+      }
+      return bRetval;
+    }
     
     //Starts the job on the device
     private async Task<IEnumerable<TEntityDataJM>> startAsync(Guid WorkplaceId, IGroupRelation Device, TEntityDataJM JobData, CancellationToken Token)
@@ -110,6 +135,17 @@ namespace HumanOS.IoT.Designer.Library.Scripts
       //Explicitly set the workplace
       JobToStart.Fields["WorkplaceId"] = WorkplaceId;
       
+      //The actual start is set only here, once the start is confirmed, so a start whose pipeline fails changes nothing
+      if (tryGetStartDate(JobData, out DateTime StartDate))
+      {
+        JobToStart.Fields["StartDate"] = StartDate;
+      }
+      else if (tryReadTimeSpan(JobData, "Duration", out TimeSpan Duration) &&
+               Duration == TimeSpan.Zero)
+      {
+        Logger.writeWarning($"Maintenance job '{JobData.Id}': RunningSince '{JobData.readFieldStringValue("RunningSince", "")}' of the data input cannot be read, StartDate is not set.");
+      }
+
       Guid MaintenanceJobId = JobData.Id;
       
       (IDataNode<Guid> MaintenanceJob,
@@ -207,6 +243,54 @@ namespace HumanOS.IoT.Designer.Library.Scripts
       MaintenanceJob.passValue(nJobData.Id);
       MaintenanceState.passValue(1);
       writeInfo($"Maintenance job '{nJobData.Id}' initialized.");
+    }
+
+    //Reads a duration, rendered by the data input as text (e.g. 00:00:00). A field without value counts as zero, like
+    // the default of the platform; a missing field gives none.
+    private static bool tryReadTimeSpan(TEntityDataJM JobData, string strName, out TimeSpan oValue)
+    {
+      oValue = TimeSpan.Zero;
+      bool bRetval = false;
+      if (JobData.Fields.TryGetValue(strName, out object nValue))
+      {
+        object nPlain = nValue is JValue jValue ? jValue.Value : nValue;
+        string strValue = Convert.ToString(nPlain, CultureInfo.InvariantCulture);
+        if (string.IsNullOrWhiteSpace(strValue))
+        {
+          bRetval = true;
+        }
+        else if (TimeSpan.TryParse(strValue, CultureInfo.InvariantCulture, out TimeSpan Parsed))
+        {
+          oValue = Parsed;
+          bRetval = true;
+        }
+      }
+      return bRetval;
+    }
+
+    //Reads a time stamp of the platform as UTC. The data input renders it without offset (the platform stores UTC);
+    // the JSON reader turns it into a DateTime (of local kind for a text with offset) or leaves it a string.
+    private static bool tryReadUtcDateTime(TEntityDataJM JobData, string strName, out DateTime oValue)
+    {
+      oValue = default(DateTime);
+      bool bRetval = false;
+      if (JobData.Fields.TryGetValue(strName, out object nValue) &&
+          nValue != null)
+      {
+        object Value = nValue is JValue jValue ? jValue.Value : nValue;
+        if (Value is DateTime Stamp)
+        {
+          oValue = Stamp.Kind == DateTimeKind.Local ? Stamp.ToUniversalTime() : DateTime.SpecifyKind(Stamp, DateTimeKind.Utc);
+          bRetval = true;
+        }
+        else if (Value is string strValue &&
+                 DateTime.TryParse(strValue, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out DateTime Parsed))
+        {
+          oValue = Parsed;
+          bRetval = true;
+        }
+      }
+      return bRetval;
     }
 
     //Gets the machine state relation

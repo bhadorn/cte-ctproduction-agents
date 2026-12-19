@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tests of the sync script of the target HOS.MaintenanceImport. The script is compiled into this project and runs
+  <!-- Tests of the sync script of the target HOS.MaintenanceImport and of the maintenance job script of the workplace
+       agents. The scripts are compiled into this project and run
        against the assemblies of the HumanOS runtime. They are not part of this repository: point HosRuntimeBin to a
        folder that holds them (the Release output of HumanOS.IoT.Designer.Base of cte-humanos-runtime, or the folder of the
        installed runtime). The default is the usual place on a developer machine. -->
@@ -19,6 +20,7 @@
 
   <ItemGroup>
     <Compile Include="..\..\src\Maintenance.Agents\default\Scripts\Workflows\*.cs" LinkBase="Script" />
+    <Compile Include="..\..\src\Workplace.Agents\default\Scripts\Workflows\Platform.MaintenanceJob.cs" LinkBase="Script" />
   </ItemGroup>
 
   <ItemGroup>
