@@ -116,6 +116,23 @@ namespace Maintenance.Agents.Tests
       Assert.AreEqual("$ExcelImportSummary|1|0|1|0", Result.getSummary());
     }
 
+    /// <summary>
+    /// A paused job (State 350 since CEG-18851; before it fell back to Ready) was started: the sync leaves it alone like
+    /// a running one. The assertion proves nothing is cancelled and nothing is warned.
+    /// </summary>
+    [TestMethod]
+    public void test_MissingJobPaused_IsInfoAndNotCancelled()
+    {
+      TEntityDataJM Stored = createStoredJob(createExpectedCreate("4009", "0010", "Paused"));
+      Stored.Fields["State"] = 350;
+      JArray jRows = new JArray { createRow("4001", "0010", "EQ-1", "Check") };
+
+      TMaintenanceSyncResult Result = TMaintenanceSyncOperation.computeDiff(new List<TEntityDataJM> { Stored }, createComponents(), jRows);
+
+      Assert.AreEqual(0, Result.CancelledCount);
+      Assert.IsFalse(Result.hasWarnings());
+    }
+
     [TestMethod]
     public void test_MissingJobStarted_IsInfoAndNotCancelled()
     {

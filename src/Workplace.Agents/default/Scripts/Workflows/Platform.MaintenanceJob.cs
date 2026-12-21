@@ -35,7 +35,9 @@ namespace HumanOS.IoT.Designer.Library.Scripts
   public class TMaintenanceJobOperation : TAbstractPipelineOperationScriptObject
   {
   
-    private const int JobState_Ready = 200;
+    //A paused job was started (300 and above), so the Excel sync, the timeline update and the job generator leave it
+    //alone, and is not running (below 400), so it can be started again (CEG-18851).
+    private const int JobState_Paused = 350;
     private const int JobState_Running = 400;
     private const int JobState_Done = 900;
     
@@ -94,6 +96,25 @@ namespace HumanOS.IoT.Designer.Library.Scripts
         throw;
       }
       return await Task.FromResult(Retval);
+    }
+
+    /// <summary>
+    /// Creates the data a pause writes back: the job becomes Paused, not Ready, so the portal does not show it as never
+    /// started. Public for the tests of Maintenance.Agents.Tests.
+    /// </summary>
+    /// <param name="JobId">the paused job</param>
+    /// <param name="CollectionId">the collection of the maintenance jobs</param>
+    /// <returns>the fields of the paused job</returns>
+    public static TEntityDataJM createPausedJob(Guid JobId, Guid CollectionId)
+    {
+      TEntityDataJM Retval = new TEntityDataJM()
+      {
+        Id = JobId,
+        CollectionId = CollectionId
+      };
+      Retval.Fields["State"] = JobState_Paused;
+      Retval.Fields["Action"] = JobAction_Paused;
+      return Retval;
     }
 
     /// <summary>
@@ -157,14 +178,7 @@ namespace HumanOS.IoT.Designer.Library.Scripts
       {
         //Stops the job on the workplace
         MaintenanceState.passValue(0);
-        TEntityDataJM JobToPause = new TEntityDataJM()
-        {
-          Id = MaintenanceJob.Value,
-          CollectionId = JobData.CollectionId
-        };
-        JobToPause.Fields["State"] = JobState_Ready;
-        JobToPause.Fields["Action"] = JobAction_Paused;
-        lstRetval.Add(JobToPause);
+        lstRetval.Add(createPausedJob(MaintenanceJob.Value, JobData.CollectionId));
         writeInfo($"Maintenance job '{MaintenanceJob.Value}' paused.");
       }
       
@@ -183,13 +197,13 @@ namespace HumanOS.IoT.Designer.Library.Scripts
     //Stops the job
     private async Task<TEntityDataJM> stopAsync(IGroupRelation Device, TEntityDataJM JobData, bool bPauseOnly, CancellationToken Token)
     {
-      TEntityDataJM Retval = new TEntityDataJM()
+      //A stop writes the same fields as a pause, only Done instead of Paused
+      TEntityDataJM Retval = createPausedJob(JobData.Id, JobData.CollectionId);
+      if (!bPauseOnly)
       {
-        Id = JobData.Id,
-        CollectionId = JobData.CollectionId
-      };
-      Retval.Fields["State"] = bPauseOnly ? JobState_Ready : JobState_Done;
-      Retval.Fields["Action"] = bPauseOnly ? JobAction_Paused : JobAction_Done;
+        Retval.Fields["State"] = JobState_Done;
+        Retval.Fields["Action"] = JobAction_Done;
+      }
 
        (IDataNode<Guid> MaintenanceJob,
        IDataNode<int> MaintenanceState) = getMachineStateNodesGroup(Device);
