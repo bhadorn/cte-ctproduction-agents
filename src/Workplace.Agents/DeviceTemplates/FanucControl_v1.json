@@ -624,6 +624,7 @@
             "MaintenanceState == 1                    => OutputMachineState=400; OutputMachineStateName=\"Maintenance\"",
             "AvailableState <= 0                      => OutputMachineState=900; OutputMachineStateName=\"Power Off\"",
             "AlarmState != 0                          => OutputMachineState=1;   OutputMachineStateName=\"Disturbance\"",
+            "QualityStop == true                      => OutputMachineState=340; OutputMachineStateName=\"Stopped: Quality\"",
             "OperationMode != 1                       => OutputMachineState=100; OutputMachineStateName=\"Setup\"",
             "JobState >= 300 and JobState <= 399      => OutputMachineState=100; OutputMachineStateName=\"Setup\"",
             "OperationMode == 1 and RunningState == 3 => OutputMachineState=200; OutputMachineStateName=\"Production\"",
@@ -643,6 +644,19 @@
                   "Name": "PortMatchId",
                   "DataType": "System.String",
                   "Value": "AvailableType"
+                }
+              ]
+            },
+            {
+              "Id": "9b70ce53-f3ce-5bf8-a33e-2dd90d6082af",
+              "Name": "QualityStop",
+              "DataType": "System.Boolean",
+              "Public": true,
+              "Properties": [
+                {
+                  "Name": "PortMatchId",
+                  "DataType": "System.String",
+                  "Value": "QualityStopType"
                 }
               ]
             },

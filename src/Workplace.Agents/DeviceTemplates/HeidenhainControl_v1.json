@@ -643,6 +643,8 @@
             "StandbyActive         => OutputMachineState=900; OutputMachineStateName=\"Power Off\"",
             "RunningState == 5     => OutputMachineState=1; OutputMachineStateName=\"Disturbance\"",
             "EmergencyState != 0   => OutputMachineState=1; OutputMachineStateName=\"Disturbance\"",
+            "QualityStop == true and OperationMode == 4 and RunningState == 1 and AlarmState != 0 => OutputMachineState=1; OutputMachineStateName=\"Disturbance\"",
+            "QualityStop == true   => OutputMachineState=340; OutputMachineStateName=\"Stopped: Quality\"",
             "OperationMode != 4    => OutputMachineState=100; OutputMachineStateName=\"Setup\"",
             "JobState >= 300 and JobState <= 399 => OutputMachineState=100; OutputMachineStateName=\"Setup\"",
             "OperationMode == 4 and RunningState == 1 and SpindleOverride == 0.0 => OutputMachineState=320; OutputMachineStateName=\"Stopped: Missing Personal\"",
@@ -666,6 +668,19 @@
                   "Name": "PortMatchId",
                   "DataType": "System.String",
                   "Value": "AvailableType"
+                }
+              ]
+            },
+            {
+              "Id": "39d2e921-4af5-5455-943b-76a586f8f2cf",
+              "Name": "QualityStop",
+              "DataType": "System.Boolean",
+              "Public": true,
+              "Properties": [
+                {
+                  "Name": "PortMatchId",
+                  "DataType": "System.String",
+                  "Value": "QualityStopType"
                 }
               ]
             },

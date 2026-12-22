@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tests of the sync script of the target HOS.MaintenanceImport and of the maintenance job script of the workplace
-       agents. The scripts are compiled into this project and run
+  <!-- Tests of the sync script of the target HOS.MaintenanceImport and of the maintenance job, quality stop, performance, scrap
+       and state filter scripts of the workplace agents. The scripts are compiled into this project and run
        against the assemblies of the HumanOS runtime. They are not part of this repository: point HosRuntimeBin to a
        folder that holds them (the Release output of HumanOS.IoT.Designer.Base of cte-humanos-runtime, or the folder of the
        installed runtime). The default is the usual place on a developer machine. -->
@@ -21,6 +21,10 @@
   <ItemGroup>
     <Compile Include="..\..\src\Maintenance.Agents\default\Scripts\Workflows\*.cs" LinkBase="Script" />
     <Compile Include="..\..\src\Workplace.Agents\default\Scripts\Workflows\Platform.MaintenanceJob.cs" LinkBase="Script" />
+    <Compile Include="..\..\src\Workplace.Agents\default\Scripts\Workflows\Platform.WorkplaceQuality.cs" LinkBase="Script" />
+    <Compile Include="..\..\src\Workplace.Agents\default\HumanOS.UHAL.NoDevice\PerformanceProcessor.cs" LinkBase="Script" />
+    <Compile Include="..\..\src\Workplace.Agents\default\HumanOS.UHAL.NoDevice\ScrapProcessor.cs" LinkBase="Script" />
+    <Compile Include="..\..\src\Workplace.Agents\default\HumanOS.UHAL.NoDevice\WorkplaceStateStreamFilter.cs" LinkBase="Script" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,6 +32,8 @@
     <Reference Include="HumanOS.Kernel.Base"><HintPath>$(HosRuntimeBin)\HumanOS.Kernel.Base.dll</HintPath></Reference>
     <Reference Include="HumanOS.PeMiL.PlatformBinding"><HintPath>$(HosRuntimeBin)\HumanOS.PeMiL.PlatformBinding.dll</HintPath></Reference>
     <Reference Include="CyberTech"><HintPath>$(HosRuntimeBin)\CyberTech.dll</HintPath></Reference>
+    <!-- Used in the signatures of IKernelAccess, which the tests stub -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 

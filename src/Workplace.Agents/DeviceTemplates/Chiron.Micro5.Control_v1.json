@@ -391,6 +391,8 @@
           "InitialData": [
             "AvailableState <= 0 => OutputMachineState=900; OutputMachineStateName=\"Power Off\"",
             "EmergencyStopActive == true => OutputMachineState=900; OutputMachineStateName=\"Power Off\"",
+            "QualityStop == true and NCProgramError == true => OutputMachineState=1; OutputMachineStateName=\"Disturbance\"",
+            "QualityStop == true         => OutputMachineState=340; OutputMachineStateName=\"Stopped: Quality\"",
             "ProtectionDoorsOpen == true => OutputMachineState=100; OutputMachineStateName=\"Setup\"",
             "SpindleWarmupActive == true => OutputMachineState=110; OutputMachineStateName=\"Warmup\"",
             "NCProgramError == true => OutputMachineState=1; OutputMachineStateName=\"Disturbance\"",
@@ -411,6 +413,19 @@
                   "Name": "PortMatchId",
                   "DataType": "System.String",
                   "Value": "AvailableType"
+                }
+              ]
+            },
+            {
+              "Id": "10e7fab4-06f0-5d36-9507-14dc6e881128",
+              "Name": "QualityStop",
+              "DataType": "System.Boolean",
+              "Public": true,
+              "Properties": [
+                {
+                  "Name": "PortMatchId",
+                  "DataType": "System.String",
+                  "Value": "QualityStopType"
                 }
               ]
             },

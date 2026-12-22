@@ -226,6 +226,12 @@
               "Description": ""
             },
             {
+              "Path": "ScrapProcessor.cs",
+              "Id": "5a0c8a1e-2f0b-5d7c-9a43-6f1be8d5c201",
+              "Name": "ScrapProcessor.cs",
+              "Description": ""
+            },
+            {
               "Path": "WorkplaceShiftProcessor.cs",
               "Id": "c0e1c41b-c33d-4ac7-892d-4a91a877798a",
               "Name": "WorkplaceShiftProcessor.cs",
@@ -284,6 +290,12 @@
             "Path": "Platform.MaintenanceJob.cs",
             "Id": "5eda8faa-65d0-4cd6-8ca5-c8a3dfbb59b5",
             "Name": "Platform.MaintenanceJob.cs",
+            "Description": ""
+          },
+          {
+            "Path": "Platform.WorkplaceQuality.cs",
+            "Id": "c3b7f0d4-61c8-5e2a-8d19-04a7e25f9b36",
+            "Name": "Platform.WorkplaceQuality.cs",
             "Description": ""
           },
           {

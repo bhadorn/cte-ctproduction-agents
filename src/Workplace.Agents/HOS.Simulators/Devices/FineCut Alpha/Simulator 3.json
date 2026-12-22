@@ -233,6 +233,27 @@
           ]
         },
         {
+          "Id": "8dc8f40e-5030-54e8-9ed1-3d5df0286122",
+          "Name": "ScrapCounter",
+          "Address": "$.ScrapCounter",
+          "DataType": "System.Int32",
+          "Unit": "",
+          "Access": {
+            "Read": true,
+            "ReadConversion": {},
+            "Receive": true,
+            "Write": true,
+            "WriteConversion": {}
+          },
+          "Properties": [
+            {
+              "Name": "PortMatchId",
+              "DataType": "System.String",
+              "Value": "ScrapCounterType"
+            }
+          ]
+        },
+        {
           "Id": "0c1906bb-dcad-4034-860d-c90e6d10695f",
           "Name": "CurrentToolId",
           "Address": "$.CurrentToolId",
@@ -494,6 +515,7 @@
             "MaintenanceState == 1                    => OutputMachineState=400; OutputMachineStateName=\"Maintenance\"",
             "AvailableState <= 0                      => OutputMachineState=900; OutputMachineStateName=\"Power Off\"",
             "AlarmState != 0                          => OutputMachineState=1;   OutputMachineStateName=\"Disturbance\"",
+            "QualityStop == true                      => OutputMachineState=340; OutputMachineStateName=\"Stopped: Quality\"",
             "OperationMode != 1 && AfterWorkShift     => OutputMachineState=900; OutputMachineStateName=\"Power Off\"",
             "OperationMode != 1                       => OutputMachineState=100; OutputMachineStateName=\"Setup\"",
             "JobState >= 300 and JobState <= 399      => OutputMachineState=100; OutputMachineStateName=\"Setup\"",
@@ -514,6 +536,19 @@
                   "Name": "PortMatchId",
                   "DataType": "System.String",
                   "Value": "AvailableType"
+                }
+              ]
+            },
+            {
+              "Id": "a1ade45b-0bb2-580c-8d8a-30c2892149fa",
+              "Name": "QualityStop",
+              "DataType": "System.Boolean",
+              "Public": true,
+              "Properties": [
+                {
+                  "Name": "PortMatchId",
+                  "DataType": "System.String",
+                  "Value": "QualityStopType"
                 }
               ]
             },

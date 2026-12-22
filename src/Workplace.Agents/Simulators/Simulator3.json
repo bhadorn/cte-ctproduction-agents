@@ -8,6 +8,7 @@
     "PartCounter":  164,
     "PowerOnTime":  0,
     "RunningState":  2,
+    "ScrapCounter":  0,
     "TotalEnergy": 12.44,
     "Spindle1":  {
                      "Load":  0,

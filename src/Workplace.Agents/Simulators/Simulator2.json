@@ -8,6 +8,7 @@
     "PartCounter":  210,
     "PowerOnTime":  0,
     "RunningState":  2,
+    "ScrapCounter":  0,
     "Spindle1":  {
                      "Load":  0,
                      "Temperature":  20,

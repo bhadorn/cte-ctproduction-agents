@@ -14,22 +14,23 @@ using CyberTech;
 using HumanOS.Kernel.Processing;
 using HumanOS.Kernel.DataModel.Entity;
 using System;
-using System.Diagnostics;
-using System.Threading.Tasks;
 
 namespace HumanOS.IoT.Designer.Library.Scripts
 {
   /// <summary>
   /// This script handles the micro stops of a machine.
-  /// When when, the micro stops are regarded as production time
+  /// When when, the micro stops are regarded as production time.
+  /// The script passes a state on only once. The WorkplaceStateStreamLogger sends the last state again every 10 s
+  /// (SamplingRate -10: on a change and as keep alive), so it stays valid on the platform, also while a stop is held back.
   /// </summary>
   public class TWorkplaceStateStreamFilter : TAbstractProcessingScriptObject
   {
     ///<see cref="TAbstractProcessingScriptObject"/>
     public override void process(IProcessingNode Processor)
     {
+      DateTime CurrentTime = getCurrentTime();
       double fMaxChangeOverTime = Processor.getProperty<double>("MaxChangeOverTime");
-      if (PendingStopState != null && StopWatch.Elapsed.TotalMinutes > fMaxChangeOverTime)
+      if (PendingStopState != null && (CurrentTime - PendingSince).TotalMinutes > fMaxChangeOverTime)
       {
         Logger.writeDebug($"Stop exceeds the expected changeover time of {fMaxChangeOverTime} min. Send stop.");
         Processor.setProperty<TGenericEntity>("OutputPort", PendingStopState);
@@ -67,8 +68,7 @@ namespace HumanOS.IoT.Designer.Library.Scripts
           else if (iCurrentMachineState >= 300 && iCurrentMachineState <= 399 && LastProductionState != null && PendingStopState == null)
           {
             PendingStopState = Entity;
-            StopWatch.Reset();
-            StopWatch.Restart();
+            PendingSince = CurrentTime;
             bSendState = false; //wait until production has changed
             Logger.writeDebug($"Detected stop after production. Keep state in memory.");
           }
@@ -95,16 +95,24 @@ namespace HumanOS.IoT.Designer.Library.Scripts
       } //Entity.Id != LastEntityId
     }
     
+    /// <summary>
+    /// Gets the current time (UTC). The tests replace it.
+    /// </summary>
+    protected virtual DateTime getCurrentTime()
+    {
+      return DateTime.UtcNow;
+    }
+
     /// Id of the last entity sent
     private Guid LastEntityId { get; set; }
     
     /// Entity of the last production state
     private TGenericEntity LastProductionState { get; set; }
     
+    /// Time the pending stop was held back
+    private DateTime PendingSince { get; set; }
+
     /// Entity of the pending stop state
     private TGenericEntity PendingStopState { get; set; }
-    
-    /// Stopwatch to check the changeover time
-    private Stopwatch StopWatch { get; } = new Stopwatch();
   }
 }
